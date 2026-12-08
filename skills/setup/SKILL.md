@@ -104,17 +104,19 @@ Use these for any project or personal area that has no tool.
 
 Meetings and fixed appointments go on the list as timed items, so the day is planned around them.
 
-1. **Ask where their meetings and appointments live.** Ask about work and personal separately if they keep them apart. Common answers:
-   - **Google Calendar** or **Microsoft 365 / Outlook**: look for a calendar MCP server or claude.ai connector in your tool list, using ToolSearch, for example tools that list or search events. If none is connected, add a setup task: "Connect your calendar: in claude.ai, Settings → Connectors (Google Calendar or Microsoft 365), then start a new session". Record it with `Status: not connected yet`.
-   - **macOS Calendar app** (it can sync Google, Exchange and iCloud calendars): read it with `icalBuddy` (`brew install ical-buddy`), for example `icalBuddy -nc -iep "title,datetime" -df "%Y-%m-%d" -tf "%H:%M" eventsToday`. For another day, use `eventsFrom:YYYY-MM-DD to:YYYY-MM-DD` in place of `eventsToday`. The first run asks for calendar access. If a flag is refused, check `icalBuddy -h`.
-   - **Appointments kept in a markdown file**, or **none**: plan-day asks each morning for anything fixed that day.
-2. **Pick the calendars.** List their calendars and ask which ones count. Usually that's their own work calendar plus a personal one, not shared team calendars, holidays or birthdays.
-3. **Test it.** Pull today's events and show them as time and title, with declined events left out. Confirm with the person.
-4. **Record** the tool, the calendars, and any rules they give, for example "skip focus-time blocks" or "include all-day events only if they say OOO or travel".
+1. **Recommended: the claude.ai Google Calendar connector.** Look for its tools in your tool list with ToolSearch (`google calendar`, `list_events`). If they're there, use them.
+
+   If they aren't, add a setup task: "Connect Google Calendar: in claude.ai, Settings → Connectors → Google Calendar, then start a new Claude Code session signed in with the same account". Record the calendar with `Status: not connected yet` and carry on with setup.
+2. **If they don't use Google Calendar:**
+   - **Outlook / Microsoft 365:** the same route, with the Microsoft 365 connector.
+   - **No calendar:** plan-day asks each morning for anything at a fixed time that day.
+3. **Pick the calendars.** List their calendars and ask which ones count. Usually that's their own work calendar plus a personal one, not shared team calendars, holidays or birthdays.
+4. **Test it.** Pull today's events and show them as time and title, with declined events left out. Confirm with the person.
+5. **Record** the tool, the calendars, and any rules they give, for example "skip focus-time blocks" or "include all-day events only if they say OOO or travel".
 
 ### Something else
 
-Linear, GitHub Issues, Asana, Notion, a calendar, email: for each one, find the way to read it. That's usually an MCP server in your tool list (search with ToolSearch) or a CLI, such as `gh issue list --assignee @me --state open` or `gh pr list --search "review-requested:@me"`. Agree with the person on what counts as their work and test it once, the same way as for Jira. If it needs a connection they don't have yet, add a setup task. Record the tool or command and the filter.
+Linear, GitHub Issues, Asana, Notion, email: for each one, find the way to read it. That's usually an MCP server in your tool list (search with ToolSearch) or a CLI, such as `gh issue list --assignee @me --state open` or `gh pr list --search "review-requested:@me"`. Agree with the person on what counts as their work and test it once, the same way as for Jira. If it needs a connection they don't have yet, add a setup task. Record the tool or command and the filter.
 
 
 ## 4. Task sessions (on by default)
@@ -171,7 +173,7 @@ Goes under: Personal
 
 ## Calendar
 Status: connected
-How: <tool name, or icalBuddy>
+How: claude.ai Google Calendar connector
 Calendars: <work calendar>, <personal calendar>
 Rules: skip declined events and focus blocks; all-day events only if OOO or travel
 Goes under: Work for work calendar events, Personal for personal ones, as timed items

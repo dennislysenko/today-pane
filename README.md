@@ -4,7 +4,7 @@ A Claude Code mod that adds a pane beside the chat in the terminal with today's 
 
 It comes with three skills:
 
-- **`/today-pane:setup`**: run once. It asks how you manage your work (Jira, Trello, plain markdown task files, or something else) and where your meetings and appointments live (Google Calendar, Outlook, the macOS Calendar app), connects and tests each source, and saves where everything lives in `~/.claude/today-pane/sources.md`.
+- **`/today-pane:setup`**: run once. It asks how you manage your work (Jira, Trello, plain markdown task files, or something else) and connects your calendar (the claude.ai Google Calendar connector is the easy route), connects and tests each source, and saves where everything lives in `~/.claude/today-pane/sources.md`.
 - **`/today-pane:plan-day`**: run each morning. It pulls the day's meetings and appointments, your open work from those sources and yesterday's unfinished items, proposes a short prioritized list (in work blocks if you ask), settles it with you, and writes today's file. At the end of a day, ask it to plan tomorrow instead.
 - **`/today-pane:work-on`**: gives each task its own long-lived Claude Code session in the project's folder. `/today-pane:work-on 3` or `/today-pane:work-on ABC-142` opens that task's session in a new terminal window or tab (iTerm, Terminal, tmux or WezTerm), or prints the command to paste. It resumes the session if the task already has one, so you pick up the next day with all its context. Remote Control is optional: always, never, or ask each time. You can also link the session you're in to a task. The links are kept in `~/.claude/today-pane/sessions.md`.
 
