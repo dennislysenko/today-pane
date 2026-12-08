@@ -1,0 +1,6 @@
+{
+  "name": "today-pane",
+  "owner": { "name": "Dennis Lysenko" },
+  "description": "today-pane: a Claude Code pane with today's to-do list, plus skills to set up task sources and plan the day",
+  "plugins": [{ "name": "today-pane", "source": "./" }]
+}
