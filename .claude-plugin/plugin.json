@@ -1,7 +1,7 @@
 {
   "name": "today-pane",
-  "version": "0.2.0",
-  "description": "A terminal pane with today's to-do list from one markdown file: open and done items, a done count, and ticking items off from the pane or with /today done. Comes with skills to set up your task sources and plan the day.",
+  "version": "0.3.0",
+  "description": "A terminal pane with today's to-do list from one markdown file: open and done items, a done count, and ticking items off from the pane or with /today done. Comes with skills to set up your task sources, plan the day, and give each task its own resumable session.",
   "author": { "name": "Dennis Lysenko" },
   "homepage": "https://github.com/dennislysenko/today-pane",
   "repository": "https://github.com/dennislysenko/today-pane",

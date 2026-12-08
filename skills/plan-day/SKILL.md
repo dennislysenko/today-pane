@@ -30,6 +30,7 @@ Pull from every source as its section says. Read only; change nothing in the too
 - **Markdown task files:** open `- [ ]` items, mainly under `## Next`. Also include anything with a due date today or earlier, and `## Waiting` items worth a nudge.
 - **Calendar:** today's events, as timed items.
 - **Other sources:** as recorded.
+- **Task sessions:** read `~/.claude/today-pane/sessions.md` if it exists. A task with a session is work in progress. Mark it in the proposal ("has a session since 12-03"), since finishing it usually beats starting something new.
 
 If a source fails (auth expired, tool missing), note it in one line and carry on with the rest.
 
@@ -89,5 +90,6 @@ Rules the pane depends on:
 ## 6. Wrap up
 
 - Tell them it's written and to run `/today` if the pane isn't open. They tick items by clicking, with `/today done <n or words>`, or with the number keys after `ctrl+x tab`.
+- If task sessions are on (the `## Sessions` section of `sources.md`), offer to open the first item's session: `/today-pane:work-on 1`. If they say yes, run the `today-pane:work-on` skill. Don't open sessions unasked.
 - Don't update Jira, Trello, or task files unless the person asks. If they ask you to move a card or change an issue's status, confirm each change first.
 - If a markdown area file has items they finished or dropped today, offer to tick or remove them there too.
