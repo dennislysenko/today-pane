@@ -5,6 +5,7 @@
   "author": { "name": "Dennis Lysenko" },
   "homepage": "https://github.com/dennislysenko/today-pane",
   "repository": "https://github.com/dennislysenko/today-pane",
+  "license": "MIT",
   "keywords": ["todo", "pane", "planning", "tasks"],
   "types": "./types/index.d.ts",
   "userConfig": {
