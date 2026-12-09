@@ -33,6 +33,8 @@ declare module 'claude-code' {
   interface PluginState {
     'today-pane': {
       list: Shaped<TodayList | null>
+      /** Whether the pane hides done items; the file is never changed for it. */
+      hideDone: Shaped<boolean>
     }
   }
 }

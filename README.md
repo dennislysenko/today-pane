@@ -43,15 +43,25 @@ Change it in `/config` (the today-pane rows). `/today path` shows the file in us
 - `/today list`: the list as text in the transcript
 - `/today path`: which file the pane reads
 - `/today done <n or words>`: tick an item by its number, or by some of its words (`/today done 3`, `/today done vet`)
+- `/done <n or words>`: the same, shorter (`/done 3`)
 - `/today undo <n or words>`: reopen an item
 
-`/today done` works whether or not the pane is open.
+`/today done` and `/done` work whether or not the pane is open.
 
 ## Ticking from the pane
 
 Each item is a button: click it to tick it, click again to reopen it. With the keyboard: `ctrl+x tab` moves the keys to the pane, then `1`–`9` toggle the first nine items, the arrows and Enter reach the rest, and Esc returns to the prompt.
 
 A tick reads the file fresh and changes only that line's box, so a list another session rewrote a moment ago is never overwritten with an older copy. If the item is gone by then, nothing is written and a toast says so.
+
+## Hiding done items
+
+`hide done` in the header hides the items you've ticked; it reads `show done (3)` while they're hidden, and brings them back. Click it, or press `h` once `ctrl+x tab` has moved the keys to the pane. Hiding changes only what the pane draws:
+
+- The count in the header (`4/11 done`) still counts every item.
+- Items keep their numbers. With item 2 hidden, item 3 is still `3`, for its `3` key and for `/done 3`.
+- Ticking an item while hiding hides it right away.
+- Nothing is written to the file for it. The choice lasts for the session, through reloads.
 
 ## File format
 

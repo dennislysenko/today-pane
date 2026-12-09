@@ -256,3 +256,65 @@ test('with no option set, the list is ~/dev/tasks/today.md', async ($, on) => {
   await $.session.start({ cwd: HOME, surface: 'terminal', isInteractive: true })
   expect((await run($, 'today', 'path')).text).toBe(`The list is ~/dev/tasks/today.md (${PATH}). Change it with /config, under today-pane.`)
 })
+
+test('the header toggle hides done items, keeps every number, and writes nothing', async ($, on) => {
+  mock.clock(on, { now: NOW })
+  const disk = engine(on)
+  await $.session.start({ cwd: HOME, surface: 'terminal', isInteractive: true })
+  await run($, 'today', 'open')
+
+  for (const surface of ['terminal', 'desktop'] as const) {
+    const ui = await $.ui.mount({ ...PANE, surface })
+    const toggle = async () => (await ui.find({ type: 'Button', key: 'hide-done' }))?.props
+    expect((await toggle())?.label).toBe('hide done')
+    expect((await toggle())?.hotkey).toBe('h')
+    expect(await textOf(ui, /invoice/)).toBe('Send the invoice')
+
+    await ui.press({ key: 'hide-done' })
+    expect(await textOf(ui, /invoice/)).toBeUndefined()
+    expect((await toggle())?.label).toBe('show done (1)')
+    // The count still counts every item.
+    expect(await textOf(ui, /done$/)).toMatch(/1\/5 done/)
+    // Items keep their file-order numbers and hotkeys: item 2 is hidden, 3 is still 3.
+    const item3 = await ui.find({ type: 'Button', key: 'item-3' })
+    expect(item3?.props.hotkey).toBe('3')
+    expect(await ui.find({ type: 'Button', key: 'item-2' })).toBeUndefined()
+
+    await ui.press({ key: 'hide-done' })
+    expect(await textOf(ui, /invoice/)).toBe('Send the invoice')
+    expect((await toggle())?.label).toBe('hide done')
+    await ui.unmount()
+  }
+  expect(disk.writes).toEqual([])
+})
+
+test('while hiding, ticking an item hides it; numbers and /done still follow the file', async ($, on) => {
+  mock.clock(on, { now: NOW })
+  const disk = engine(on)
+  await $.session.start({ cwd: HOME, surface: 'terminal', isInteractive: true })
+  await run($, 'today', 'open')
+  const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
+  await ui.press({ key: 'hide-done' })
+
+  await ui.press({ key: 'item-4' })
+  expect(disk.text).toContain('- [x] Call the vet')
+  expect(await textOf(ui, /vet/)).toBeUndefined()
+  expect(await textOf(ui, /done$/)).toMatch(/2\/5 done/)
+  expect((await ui.find({ type: 'Button', key: 'hide-done' }))?.props.label).toBe('show done (2)')
+
+  // /done takes the file-order number, hidden items counted.
+  expect((await run($, 'done', '5')).text).toBe('Done: Gym (3/5 done)')
+  expect((await run($, 'done', '')).text).toBe('Usage: /done <n or words>')
+  expect((await run($, 'today', 'undo 2')).text).toBe('Reopened: Send the invoice (2/5 done)')
+  expect(await textOf(ui, /invoice/)).toBe('Send the invoice')
+
+  // Every item done and hidden: the pane says so.
+  await run($, 'done', '1')
+  await run($, 'done', '2')
+  await run($, 'done', '3')
+  expect(await textOf(ui, /All done/)).toBe('All done (5 hidden).')
+  // Only box characters changed, in the one file.
+  expect([...new Set(disk.writes)]).toEqual([PATH])
+  expect(disk.text!.replace(/\[x\]/g, '[ ]')).toBe(LIST.replace(/\[x\]/g, '[ ]'))
+  await ui.unmount()
+})

@@ -7,12 +7,18 @@ import { DEFAULT_PATH, asText, countLine, dayKey, dayLabel, expandPath, findItem
 const PANE = 'today'
 const TITLE = 'Today'
 const COMMAND = 'today'
+// Shorthand for `/today done`.
+const DONE = 'done'
+// Pane key that hides or shows the done items, beside the 1-9 item keys.
+const HIDE_KEY = 'h'
 const COLUMNS = 46
 const POLL_MS = 2000
 
 // Bump the shape tag when TodayList's fields change: it declines what an
 // earlier version stored, which outlives a reload.
 const list = atom({ plugin: 'today-pane', key: 'list' } as const, null, { shape: 'list-1' })
+// Whether the pane hides done items. The pane's own state: today.md is never touched for it.
+const hideDone = atom({ plugin: 'today-pane', key: 'hideDone' } as const, false, { shape: 'hide-1' })
 
 // Module state; starts over on a reload (what $.state holds stays).
 let ticker: { cancel: () => void } | undefined
@@ -134,6 +140,10 @@ async function press($: EngineInterface, was: { n: number; raw: string }) {
   }
 }
 
+async function toggleHideDone($: EngineInterface) {
+  await update($, hideDone, was => !was)
+}
+
 async function markByQuery($: EngineInterface, query: string, isDone: boolean) {
   const ran = await mark($, items => {
     const found = findItem(items, query, isDone)
@@ -156,6 +166,10 @@ export const register: Register = (on, options) => {
     await $.command.register({
       name: COMMAND,
       description: "Toggle the pane with today's to-do list (args: open, close, refresh, list, path, done <n or words>, undo <n or words>)",
+    })
+    await $.command.register({
+      name: DONE,
+      description: "Tick an item on today's to-do list: /done <its number, or some of its words>",
     })
     const ran = await next(e)
     // After a reload the pane may already be open: keep it fresh.
@@ -201,6 +215,11 @@ export const register: Register = (on, options) => {
     return { text: USAGE }
   })
 
+  on('command.run', { command: DONE }, async ($, e) => {
+    if (e.args.trim() === '') return { text: `Usage: /${DONE} <n or words>` }
+    return { text: await markByQuery($, e.args, true) }
+  })
+
   // The person's close mark stops the polling too.
   on('ui.close', async ($, e, next) => {
     const ran = await next(e)
@@ -211,6 +230,7 @@ export const register: Register = (on, options) => {
   on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
     const { Box, Text, Button } = $.ui.resolve(e)
     const snap = await read($, list)
+    const isHiding = (await read($, hideDone)) === true
 
     if (snap === null) return <Text dimColor>Loading today's list…</Text>
     if (snap.error !== undefined) return <Text color="warning">{snap.error}</Text>
@@ -224,9 +244,12 @@ export const register: Register = (on, options) => {
     }
 
     const isStale = dayKey(snap.mtimeMs) !== snap.day
+    const doneCount = snap.items.filter(i => i.isDone).length
+    // Hiding drops rows only: every item keeps its file-order number and hotkey.
+    const shown = isHiding ? snap.items.filter(i => !i.isDone) : snap.items
     // Sections in file order; items before any header go first, unnamed.
     const groups: { name?: string; items: TodayItem[] }[] = []
-    for (const item of snap.items) {
+    for (const item of shown) {
       const last = groups[groups.length - 1]
       if (last !== undefined && last.name === item.section) last.items.push(item)
       else groups.push({ name: item.section, items: [item] })
@@ -244,9 +267,22 @@ export const register: Register = (on, options) => {
             {' '}
             {countLine(snap.items)}
           </Text>
+          <Box marginLeft={1} flexShrink={0}>
+            <Button
+              key="hide-done"
+              label={isHiding ? `show done${doneCount > 0 ? ` (${doneCount})` : ''}` : 'hide done'}
+              plain
+              dimColor
+              hotkey={HIDE_KEY}
+              onPress={() => toggleHideDone($)}
+            />
+          </Box>
         </Box>
         {isStale && <Text color="warning">Not updated today (last change {dayLabel(snap.mtimeMs)})</Text>}
         {snap.items.length === 0 && <Text dimColor>Nothing on the list.</Text>}
+        {snap.items.length > 0 && shown.length === 0 && (
+          <Text color="success">All done ({doneCount} hidden).</Text>
+        )}
         {groups.map(g => (
           <Box flexDirection="column" marginTop={1}>
             {g.name !== undefined && (
